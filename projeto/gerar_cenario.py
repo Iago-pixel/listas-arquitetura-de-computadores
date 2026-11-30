@@ -1,6 +1,6 @@
 def preencher_linha(linha, coluna_inicial, tamanho, cor):
     for i in range(tamanho):
-        data[linha - 1][coluna_inicial - 1 + i] = cor
+        data[linha - 1][coluna_inicial + i - 1] = cor
 
 def formato_nuvem(linha_sup, coluna_esq, cor, qtd=1):
     for i in range(qtd):
@@ -206,7 +206,7 @@ bandeira(56, 835)
 castelo(55, 852)
 
 with open("cenario.asm", "w", encoding="utf-8") as arquivo:
-    arquivo.write(".data 0x10018000\n")
+    arquivo.write(".data 0x10020000\n")
     for linha in data:
         arquivo.write(".word")
         for celula in linha:

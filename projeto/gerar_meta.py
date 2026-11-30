@@ -117,7 +117,7 @@ piso(56, 300, 63)
 piso(56, 376, 269)
 piso(56, 654, 222)
 
-teto(1, 1, 876)
+teto(1, 1, 875)
 
 cubo(39, 68)
 cubo(39, 85)
@@ -150,7 +150,7 @@ cubo(39, 719)
 cubo(39, 724)
 
 with open("meta.asm", "w", encoding="utf-8") as arquivo:
-    arquivo.write(".data 0x1004EC00\n")
+    arquivo.write(".data 0x10056C00\n")
     for linha in data:
         arquivo.write(".word")
         for celula in linha:

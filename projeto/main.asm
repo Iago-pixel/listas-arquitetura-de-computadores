@@ -40,6 +40,8 @@ main:	lui $t7, 0xffff		# $t7 - verificar input teclado
 			beq $t5, $s4, naotemmosntro
 			addi $s4, $0, 7
 			beq $t5, $s4, naotemmosntro
+			addi $s4, $0, 8
+			beq $t5, $s4, naotemmosntro
 			bne $t5, $0, temmonstro
 				lw $t5, 0($t2)
 				j desenharcelula
@@ -47,9 +49,11 @@ main:	lui $t7, 0xffff		# $t7 - verificar input teclado
 				lw $t5, 0($s3)
 				j desenharcelula
 				temmonstro:
-				addi $s4, $0, 7
+				addi $s4, $0, 15
 				slt $s4, $s4, $t5
 				bne $s4, $0, desenharcelula
+					addi $s4, $0, 1
+					beq $t5, $s4, rodargumbaparaesquerda
 					addi $s4, $0, -2
 					beq $t5, $s4, rodargumbaparadireita
 					addi $s4, $0, 2
@@ -62,20 +66,32 @@ main:	lui $t7, 0xffff		# $t7 - verificar input teclado
 					beq $t5, $s4, rodargerarmario
 					addi $s4, $0, -6
 					beq $t5, $s4, rodargerarmario
+					addi $s4, $0, 9
+					beq $t5, $s4, rodarmortegumba
+					addi $s4, $0, 16
+					slt $s4, $t5, $s4
+					bne $s4, $0, rodarremovergumba	# essa deve ser sempre a ultima condicao
+						rodargumbaparaesquerda:
 						jal gumbaparaesquerda
-						lw $t5, 0($t2)
+						lw $t5, 0($s3)
 						j desenharcelula
 						rodargumbaparadireita:
 						jal gumbaparadireita
-						lw $t5, 0($t2)
+						lw $t5, 0($s3)
 						j desenharcelula
 						rodargravidade:
-						lw $t5, 0($t2)
+						lw $t5, 0($s3)
 						jal gravidade
 						j desenharcelula
 						rodargerarmario:
 						lw $t5, 0($s3)
 						jal gerarmario
+						j desenharcelula
+						rodarmortegumba:
+						jal matargumba
+						j desenharcelula
+						rodarremovergumba:
+						jal removergumba
 			desenharcelula:
 			sw $t5, 0($t0)
 			addi $t0, $t0, 4

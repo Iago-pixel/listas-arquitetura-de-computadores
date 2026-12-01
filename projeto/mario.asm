@@ -83,22 +83,72 @@ gerarmario:
 		addi $t9, $t9, -1
 		bne $t9, $0, proxlinhaverificacao
 	
-	# verifica se pisou em algum mob (game over)
-	addi $t8, $0, 7
+	# verifica se pisou em algum mob
 	addi $s3, $s3, 3504
+	
 	lw $s4, 0($s3)
-	slt $s4, $t8, $s4
-	bne $s4, $0, fim
-	lw $s4, -4($s3)
-	slt $s4, $t8, $s4
-	bne $s4, $0, fim
-	lw $s4, -8($s3)
-	slt $s4, $t8, $s4
-	bne $s4, $0, fim
-	lw $s4, -12($s3)
-	slt $s4, $t8, $s4
-	bne $s4, $0, fim
-
+	addi $t8, $0, 8
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 5
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, -5
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 2
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, -2
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 1
+	beq $s4, $t8, pisougumba
+	
+	addi $s3, $s3, -4
+	lw $s4, 0($s3)
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 5
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, -5
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 2
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, -2
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 1
+	beq $s4, $t8, pisougumba
+	
+	addi $s3, $s3, -4
+	lw $s4, 0($s3)
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 5
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, -5
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 2
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, -2
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 1
+	beq $s4, $t8, pisougumba
+	
+	addi $s3, $s3, -4
+	lw $s4, 0($s3)
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 5
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, -5
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 2
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, -2
+	beq $s4, $t8, pisougumba
+	addi $t8, $0, 1
+	beq $s4, $t8, pisougumba
+	j verificarmovtela
+	
+	pisougumba:
+	addi $s4, $0, 9
+	sw $s4, 0($s3)
+	addi $s5, $s5, 5
+	
+	verificarmovtela:
 	# verifica movimentacao da tela
 	slt $s4, $t6, $s1
 	beq $s4, $0, naomovtela
@@ -300,6 +350,11 @@ gerarmario:
 	podepular:
 	beq $s5, $0, gravidademario
 		lw $s3, 0($sp)		# recupera valor de $s3
+		
+		addi $s4, $0, 0xd82800
+		sw $s4, -8($s3)
+		sw $s4, -4($s3)
+		
 		addi $t9, $0, 8
 		proxlinhamariopulo:
 			addi $t8, $0, 5
@@ -335,6 +390,10 @@ gerarmario:
 		lw $t8, -12($s3)
 		beq $t9, $t8, estanochao
 			lw $s3, 0($sp)		# recupera valor de $s3
+			
+			sw $0, -8($s3)
+			sw $0, -4($s3)
+			
 			addi $s3, $s3, 24528
 			addi $t9, $0, 8
 			proxlinhamariograv:

@@ -6,6 +6,9 @@
 # 5 -> gravidade
 # 6 -> referencia para localizar Mario
 # 7 -> teto
+# 8 -> tem gumba
+# 9 -> mata gumba
+# De 10 a 15 -> remover gumba
 
 def col_de_numero(coluna, linha_inferior, tamanho, numero):
     for i in range(tamanho):
@@ -37,6 +40,8 @@ def gerar_gumba(coluna_inicial, linha_inferior):
     preencher_linha(linha_inferior - 2, coluna_inicial, 4, marrom_escuro)
     preencher_linha(linha_inferior - 3, coluna_inicial, 4, marrom_escuro)
     preencher_linha(linha_inferior - 4, coluna_inicial + 1, 2, marrom_escuro)
+
+    preencher_linha(linha_inferior - 5, coluna_inicial, 2, 8)
     preencher_linha(linha_inferior - 5, coluna_inicial + 3, 1, 1)
     preencher_linha(linha_inferior - 5, coluna_inicial + 2, 1, 5)
 

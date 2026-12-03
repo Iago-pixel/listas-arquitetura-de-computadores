@@ -47,11 +47,11 @@ def gerar_gumba(coluna_inicial, linha_inferior):
 
 def gerar_mario(coluna_inicial, linha_inferior):
     vermelho = "0xd82800"
-    # vermelho_claro = "0xff0000"
+    # vermelho_claro = "0xee0000"
     pele = "0xdeb79d"
     roupa = "0x887000"
     bota = "0x010101"
-    # bota_clara = "0x515151"
+    # bota_clara = "0x414141"
 
     preencher_linha(linha_inferior, coluna_inicial + 1, 1, bota)
     preencher_linha(linha_inferior, coluna_inicial + 2, 1, bota)

@@ -2,25 +2,61 @@
 .globl main fim
 
 main:	lui $t7, 0xffff		# $t7 - verificar input teclado
+	add $s7, $0, $0		# $s7 - contador
+	aguardarenter:
 	# GERAR TELA INICIAL
 	lui $t0, 0x1001		# $t0 - valor da UG atual
 	addi $t3, $t0, 0x8000	# $t3 - celula atual do menu
-	addi $t4, $0, 8192
-	geradortelainicial:
+	
+	addi $t4, $0, 2560
+	geradortelainicialsuperior:
 		lw $t5, 0($t3)
 		sw $t5, 0($t0)
 		addi $t0, $t0, 4
 		addi $t3, $t3, 4
 		addi $t4, $t4, -1
-		bne $t4, $0, geradortelainicial
-	aguardarenter:
-		lw $s0, 0($t7)
-		beq $s0, $0, aguardarenter
-		lw $s0, 4($t7)
-      		addi $s4, $0, '\n'
-      		bne $s0, $s4, aguardarenter
+		bne $t4, $0, geradortelainicialsuperior
+		
+	addi $t4, $0, 3072
+	addi $t5, $0, 30
+	addi $t2, $0, 15
+	div $s7, $t5
+	mfhi $t5
+	slt $t5, $t5, $t2
+	bne $t5, $0, deixarpreto
+	geradortelainicialmeio:
+		lw $t5, 0($t3)
+		sw $t5, 0($t0)
+		addi $t0, $t0, 4
+		addi $t3, $t3, 4
+		addi $t4, $t4, -1
+		bne $t4, $0, geradortelainicialmeio
+	j verificarenter
+	deixarpreto:
+		sw $0, 0($t0)
+		addi $t0, $t0, 4
+		addi $t3, $t3, 4
+		addi $t4, $t4, -1
+		bne $t4, $0, deixarpreto
+	
+	addi $t4, $0, 2560
+	geradortelainicialinferior:
+		lw $t5, 0($t3)
+		sw $t5, 0($t0)
+		addi $t0, $t0, 4
+		addi $t3, $t3, 4
+		addi $t4, $t4, -1
+		bne $t4, $0, geradortelainicialinferior
+	
+	verificarenter:
+	addi $s7, $s7, 1
+	lw $s0, 0($t7)
+	beq $s0, $0, aguardarenter
+	lw $s0, 4($t7)
+      	addi $s4, $0, '\n'
+      	bne $s0, $s4, aguardarenter
+      	
 	add $t6, $0, $0		# $t6 - move para direita a fase
-	add $s7, $0, $0		# $s7 - contador
 	add $s1, $0, $0		# $s1 - move o Mario
 	add $s5, $0, $0		# $s5 - contador usado no pulo
 	looptela:
@@ -34,6 +70,11 @@ main:	lui $t7, 0xffff		# $t7 - verificar input teclado
 		addi $t4, $0, 128	# $t4 - contador de UG
 		gerarlinha:
 			lw $t5, 0($s3)	# $t5 - variavel que envia a cor
+			bne $t5, $0, verificarmonstros
+			lw $s4, 0($t0)
+			lw $t8, 0($t2)
+			beq $s4, $t8, naoprecisadesenhar
+			verificarmonstros:
 			addi $s4, $0, 3
 			beq $t5, $s4, naotemmosntro
 			addi $s4, $0, 4
@@ -49,7 +90,7 @@ main:	lui $t7, 0xffff		# $t7 - verificar input teclado
 				lw $t5, 0($s3)
 				j desenharcelula
 				temmonstro:
-				addi $s4, $0, 15
+				addi $s4, $0, 0x010100
 				slt $s4, $s4, $t5
 				bne $s4, $0, desenharcelula
 					addi $s4, $0, 1
@@ -88,12 +129,15 @@ main:	lui $t7, 0xffff		# $t7 - verificar input teclado
 						jal gerarmario
 						j desenharcelula
 						rodarmortegumba:
+						lw $t5, 0($s3)
 						jal matargumba
 						j desenharcelula
 						rodarremovergumba:
+						lw $t5, 0($s3)
 						jal removergumba
 			desenharcelula:
 			sw $t5, 0($t0)
+			naoprecisadesenhar:
 			addi $t0, $t0, 4
 			addi $t2, $t2, 4
 			addi $s3, $s3, 4
@@ -114,18 +158,19 @@ main:	lui $t7, 0xffff		# $t7 - verificar input teclado
       			addi $s5, $0, 20
       	naopulou:
 	beq $t6, 2988, fim
-      	addi $s4, $0, 'd'
-      	bne $s0, $s4, verificarmovesq
-	addi $s1, $s1, 4
-	j terminarmov
-	verificarmovesq:
-	addi $s4, $0, 'a'
-      	bne $s0, $s4, ficarparado
-	addi $s1, $s1, -4
 	ficarparado:
-	terminarmov:
 	addi $s7, $s7, 1
 	j looptela
 	fim:
+	lui $t0, 0x1001			# $t0 - valor da UG atual
+	addi $t3, $0, 0x1008D800	# $t3 - celula atual da tela game over
+	addi $t4, $0, 8192
+	geradortelagameover:
+		lw $t5, 0($t3)
+		sw $t5, 0($t0)
+		addi $t0, $t0, 4
+		addi $t3, $t3, 4
+		addi $t4, $t4, -1
+		bne $t4, $0, geradortelagameover
 	addi $v0, $0, 10
 	syscall

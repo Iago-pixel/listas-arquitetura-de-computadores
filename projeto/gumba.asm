@@ -20,9 +20,7 @@ gumbaparaesquerda:
 	addi $s4, $0, 1
 	beq $s4, $s5, alternarparadir	# encostou em outro gumba
 
-	sub $s4, $s3, $s2	# $s4 distancia do inicio da linha
-	addi $s3, $s2, 17520
-	add $s3, $s3, $s4	# $s3 eh o endereco da ponta do pe direito
+	add $s3, $s3, 17520	# $s3 eh o endereco da ponta do pe direito
 	lw $s6, -16($s3)
 	addi $s4, $0, 3
 	lw $s3, 0($sp)
@@ -32,7 +30,7 @@ gumbaparaesquerda:
 		div $s7, $s4
 		mfhi $s4
 		bne $s4, $0, fimmovesq	# deixa o movimento mais lento
-
+		
 		addi $t9, $0, 6			# $t9 - numero de linhas do gumba
 		proxlinhaesq:
 			addi $s4, $0, 4			# ate onde vai em relacao ao $t8
@@ -46,9 +44,7 @@ gumbaparaesquerda:
 				sw $0, 0($s5)		# preenchendo 0s a direita
 				addi $t9, $t9, -1	# contador de linhas
 				beq $t9, $0, fimmovesq
-				sub $s4, $s3, $s2	# pegando distancia em relacao a inicio da linha
-				addi $s3, $s2, 3504	# indo para proxima linha
-				add $s3, $s3, $s4	# indo para celula mais a direita do gumba para reiniciar ciclo
+				addi $s3, $s3, 3504	# indo para celula mais a direita do gumba para reiniciar ciclo	
 				j proxlinhaesq
 		alternarparadir:
 		addi $s4, $0, 2

@@ -2,9 +2,9 @@
 .globl gerarmario
 
 # põe mario na tela (move ele caso tenha se movido)
-# usado: $s4, $s1, $s3, $s5, $t8, $s7, $t9, $t6
+# usado: $s4, $s1, $s3, $s5, $t8, $s7, $t9, $t6, $t7
 # $s1 - move o Mario
-# $s4, $t8, $t9 - registrador livre para ser manipulado
+# $s4, $t8, $t9, $t7 - registrador livre para ser manipulado
 # $s3 - valor atual do meta
 # $s7 - contador
 # $t6 - move a tela para direita
@@ -12,8 +12,26 @@
 gerarmario:
 	sw $s3, 0($sp)		# salvando o $s3 reserva que não será alterado
 	addi $sp, $sp, -4
+	sw $t7, 0($sp)		# liberando registrador
+	addi $sp, $sp, -4
 	sw $s3, 0($sp)		# salvando o $s3 que será alterado
+	
+	# verificar morte
+	addi $t9, $0, 7
+	proxlinhaverificacaomorte:
+		addi $s3, $s3, 3504
+		lw $s4, 4($s3)
+		addi $t7, $0, 0x010100
+		slt $s4, $t7, $s4
+		bne $s4, $0, fim
+		lw $s4, -16($s3)
+		slt $s4, $t7, $s4
+		bne $s4, $0, fim
+		addi $t9, $t9, -1
+		bne $t9, $0, proxlinhaverificacaomorte
+	
 	# verificar se está no ar
+	lw $s3, 0($sp)		# salvando o $s3 pois será alterado
 	addi $s3, $s3, 28032
 	
 	addi $t8, $0, 4
@@ -26,6 +44,7 @@ gerarmario:
 	lw $s4, -12($s3)
 	beq $s4, $t8, pernasvaoandar
 	
+	# esta voando
 	lw $s3, 0($sp)		# recupera valor de $s3
 	addi $s3, $s3, 21024
 	addi $s4, $0, 0x010101
@@ -41,6 +60,17 @@ gerarmario:
 	j pernasvaovoar
 
 	pernasvaoandar:
+	# ajeitando bracos
+	lw $s3, 0($sp)		# recupera valor de $s3
+	addi $s3, $s3, 10512
+	sw $0, 0($s3)
+	sw $0, -12($s3)
+	addi $s3, $s3, 7008
+	addi $s4, $0, 0xdeb79d
+	sw $s4, 0($s3)
+	sw $s4, -12($s3)
+	
+	# ajeitando pernas
 	lw $s3, 0($sp)		# recupera valor de $s3
 	addi $s3, $s3, 21024
 	sw $0, 0($s3)
@@ -64,27 +94,14 @@ gerarmario:
 	beq $s4, $t9, finalizarpulo
 	lw $s4, -12($s3)
 	beq $s4, $t9, finalizarpulo
-	j verificarfrente
+	j verificarsepisoumob
 	finalizarpulo:
 	add $s5, $0, $0
 	
-	verificarfrente:
-	lw $s3, 0($sp)		# salvando o $s3 pois será alterado
-	proxlinhaverificacao:
-		addi $s3, $s3, 3504
-		lw $s4, 4($s3)
-		addi $t8, $0, 7
-		beq $t8, $s4, verificarpulo
-		addi $t8, $0, 4
-		beq $t8, $s4, verificarpulo
-		addi $t8, $0, 3
-		beq $t8, $s4, verificarpulo
-		bne $s4, $0, fim
-		addi $t9, $t9, -1
-		bne $t9, $0, proxlinhaverificacao
-	
+	verificarsepisoumob:
 	# verifica se pisou em algum mob
-	addi $s3, $s3, 3504
+	lw $s3, 0($sp)		# recupera valor de $s3
+	addi $s3, $s3, 28032
 	
 	lw $s4, 0($s3)
 	addi $t8, $0, 8
@@ -146,7 +163,7 @@ gerarmario:
 	pisougumba:
 	addi $s4, $0, 9
 	sw $s4, 0($s3)
-	addi $s5, $s5, 5
+	addi $s5, $s5, 10
 	
 	verificarmovtela:
 	# verifica movimentacao da tela
@@ -189,12 +206,12 @@ gerarmario:
 		addi $s3, $s3, 21024
 		sw $0, 0($s3)
 		sw $0, -12($s3)
-		addi $s4, $0, 0xff0000
+		addi $s4, $0, 0x990000
 		sw $s4, -8($s3)
 		addi $s4, $0, 0xd82800
 		sw $s4, -4($s3)
 		addi $s3, $s3, 3504
-		addi $s4, $0, 0x515151
+		addi $s4, $0, 0x414141
 		sw $s4, -8($s3)
 		addi $s4, $0, 0x010101
 		sw $s4, -4($s3)
@@ -203,12 +220,12 @@ gerarmario:
 		addi $s3, $s3, 21024
 		sw $0, 0($s3)
 		sw $0, -12($s3)
-		addi $s4, $0, 0xff0000
+		addi $s4, $0, 0x990000
 		sw $s4, -4($s3)
 		addi $s4, $0, 0xd82800
 		sw $s4, -8($s3)
 		addi $s3, $s3, 3504
-		addi $s4, $0, 0x515151
+		addi $s4, $0, 0x414141
 		sw $s4, -4($s3)
 		addi $s4, $0, 0x010101
 		sw $s4, -8($s3)
@@ -222,15 +239,49 @@ gerarmario:
 	bne $s0, $s4, verificarpulo
 	
 	# move Mario para direita
+	
+	# verificando se coloca mao pra cima
+	lw $s3, 0($sp)		# recupera valor de $s3
+	addi $s3, $s3, 21024
+	lw $s4, 0($s3)
+	addi $t9, $0, 0x010101
+	bne $s4, $t9, verificasepodeandarfrente
+	
+	lw $s3, 0($sp)		# recupera valor de $s3
+	addi $s3, $s3, 10512
+	addi $s4, $0, 0xdeb79d
+	sw $s4, 0($s3)
+	addi $s3, $s3, 7008
+	sw $0, 0($s3)
+	
+	# verificar se pode andar para frente
+	verificasepodeandarfrente:
+	lw $s3, 0($sp)		# salvando o $s3 pois será alterado
+	addi $t9, $0, 7
+	proxlinhaverificacao:
+		addi $s3, $s3, 3504
+		lw $s4, 4($s3)
+		addi $t8, $0, 7
+		beq $t8, $s4, verificarpulo
+		addi $t8, $0, 4
+		beq $t8, $s4, verificarpulo
+		addi $t8, $0, 3
+		beq $t8, $s4, verificarpulo
+		bne $s4, $0, fim
+		addi $t9, $t9, -1
+		bne $t9, $0, proxlinhaverificacao
+
+	addi $s1, $s1, 4
 	add $s0, $0, $0
 	lw $s3, 0($sp)		# recupera valor de $s3
 	
 	# ajeitando chapeu
 	addi $s3, $s3, 7008
-	addi $s4, $s4, 0xd82800
+	addi $s4, $0, 0xd82800
 	sw $s4, 0($s3)
 	sw $0, -12($s3)
 	
+	naoajeitachapeu:
 	lw $s3, 0($sp)		# recupera valor de $s3
 
 	addi $t9, $0, 8
@@ -238,7 +289,18 @@ gerarmario:
 		addi $t8, $0, 5
 		proxcelmariodir:
 			lw $s4, 0($s3)
+			addi $t7, $0, 0x010100
+			slt $t7, $t7, $s4
+			bne $t7, $0, movercelmovdir
+			addi $s7, $0, 6
+			beq $s7, $s4, movercelmovdir
+			addi $s7, $0, -6
+			beq $s7, $s4, movercelmovdir
+			j ignorarcelmovdir
+			movercelmovdir:
 			sw $s4, 4($s3)
+			sw $0, 0($s3)
+			ignorarcelmovdir:
 			addi $s3, $s3, -4
 			addi $t8, $t8, -1
 			bne $t8, $0, proxcelmariodir
@@ -255,6 +317,39 @@ gerarmario:
 	
 	# move Mario para esquerda
 	mariomovesq:
+	
+	# verificando se coloca mao pra cima
+	lw $s3, 0($sp)		# recupera valor de $s3
+	addi $s3, $s3, 21024
+	lw $s4, 0($s3)
+	addi $t9, $0, 0x010101
+	bne $s4, $t9, verificasepodeandartras
+	
+	lw $s3, 0($sp)		# recupera valor de $s3
+	addi $s3, $s3, 10512
+	addi $s4, $0, 0xdeb79d
+	sw $s4, -12($s3)
+	addi $s3, $s3, 7008
+	sw $0, -12($s3)
+	
+	# verificar se pode andar para trás
+	verificasepodeandartras:
+	lw $s3, 0($sp)		# salvando o $s3 pois será alterado
+	addi $t9, $0, 7
+	proxlinhaverificacaotras:
+		addi $s3, $s3, 3504
+		lw $s4, -16($s3)
+		addi $t8, $0, 7
+		beq $t8, $s4, verificarpulo
+		addi $t8, $0, 4
+		beq $t8, $s4, verificarpulo
+		addi $t8, $0, 3
+		beq $t8, $s4, verificarpulo
+		bne $s4, $0, fim
+		addi $t9, $t9, -1
+		bne $t9, $0, proxlinhaverificacaotras
+
+	addi $s1, $s1, -4
 	add $s0, $0, $0
 	
 	lw $s3, 0($sp)		# recupera valor de $s3
@@ -282,11 +377,15 @@ gerarmario:
 	sw $0, 0($s3)
 	
 	addi $s3, $s3, 3504
+	lw $s4, -12($s3)
+	sw $s4, -16($s3)
 	lw $s4, -8($s3)
 	sw $s4, -12($s3)
 	lw $s4, -4($s3)
 	sw $s4, -8($s3)
-	sw $0, -4($s3)
+	lw $s4, 0($s3)
+	sw $s4, -4($s3)
+	sw $0, 0($s3)
 	
 	addi $s3, $s3, 3504
 	lw $s4, -12($s3)
@@ -420,6 +519,8 @@ gerarmario:
 		addi $t8, $0, 6
 		sw $t8, 0($s3)
 	fimgerarmario:
+		addi $sp, $sp, 4
+		lw $t7, 0($sp)
 		addi $sp, $sp, 4
 		lw $s3, 0($sp)		# recupera valor de $s3
 		jr $ra

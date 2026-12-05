@@ -146,7 +146,7 @@ e(33, 75)
 r(33, 79)
 
 with open("tela_game_over.asm", "w", encoding="utf-8") as arquivo:
-    arquivo.write(".data 0x1008D800\n")
+    arquivo.write(".data 0x100C4400\n")
     for linha in data:
         arquivo.write(".word")
         for celula in linha:

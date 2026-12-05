@@ -67,8 +67,8 @@ def bandeira(linha_inferior, coluna_inicial):
     cubo(linha_inferior - 4, coluna_inicial, cor_base)
     for i in range(38):
         preencher_linha(linha_inferior - 42 + i, coluna_inicial + 2, 1, cor_bastao)
-    for i in range(4):
-        preencher_linha(linha_inferior - 42 + i, coluna_inicial - 2 + i, 4 - i, cor_bandeira)
+    #for i in range(4):
+    #    preencher_linha(linha_inferior - 42 + i, coluna_inicial - 2 + i, 4 - i, cor_bandeira)
     preencher_linha(linha_inferior - 45, coluna_inicial + 1, 1, cor_ponta_contorno)
     preencher_linha(linha_inferior - 45, coluna_inicial + 2, 1, cor_ponta_interior)
     preencher_linha(linha_inferior - 45, coluna_inicial + 3, 1, cor_ponta_contorno)

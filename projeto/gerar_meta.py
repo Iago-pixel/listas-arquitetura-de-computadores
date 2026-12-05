@@ -9,6 +9,12 @@
 # 8 -> tem gumba
 # 9 -> mata gumba
 # De 10 a 15 -> remover gumba
+# 16 -> termina o jogo
+# 17 -> versão do Mario que vai para o fim
+# 18 -> apagar Mario
+# 19 -> Mario entra no castelo
+# 20 -> bandeira parada
+# 21 -> bandeira caindo
 
 def col_de_numero(coluna, linha_inferior, tamanho, numero):
     for i in range(tamanho):
@@ -45,6 +51,47 @@ def gerar_gumba(coluna_inicial, linha_inferior):
     preencher_linha(linha_inferior - 5, coluna_inicial + 3, 1, 1)
     preencher_linha(linha_inferior - 5, coluna_inicial + 2, 1, 5)
 
+def cano(linha_sup, coluna_esq):
+    parede(coluna_esq, linha_sup + 3, 4)
+    parede(coluna_esq + 8, linha_sup + 3, 4)
+
+    linha_atual = linha_sup + 4
+    while linha_atual < 56:
+        numero_em_celular(linha_atual, coluna_esq + 1, 3)
+        numero_em_celular(linha_atual, coluna_esq + 7, 3)
+        linha_atual += 1
+
+    piso(linha_sup, coluna_esq, 8)
+    teto(linha_sup + 3, coluna_esq, 1)
+    teto(linha_sup + 3, coluna_esq + 8, 1)
+
+def cubo(linha_sup, coluna_esq, qtd=1):
+    piso(linha_sup, coluna_esq, 5*qtd)
+    teto(linha_sup + 3, coluna_esq, 5*qtd)
+
+def escada(coluna_inicial, degrais, invertida=False, final_duplicado=False):
+    linha = 52
+    coluna = coluna_inicial
+    qtd = degrais
+    if final_duplicado:
+        qtd += 1
+    for _ in range(degrais):
+        cubo(linha, coluna, qtd)
+        linha -= 4
+        if not invertida:
+            coluna += 5
+        qtd -= 1
+
+def bandeira(linha_inferior, coluna_inicial):
+    for i in range(38):
+        preencher_linha(linha_inferior - 42 + i, coluna_inicial + 2, 1, 16)
+    for i in range(4):
+        preencher_linha(linha_inferior - 42 + i, coluna_inicial - 2 + i, 4 - i, "0xffffff")
+    numero_em_celular(linha_inferior - 43, coluna_inicial + 1, 20)
+
+def castelo(linha_inferior, coluna_inicial):
+    preencher_linha(linha_inferior - 7, coluna_inicial + 8, 1, 18)
+
 def gerar_mario(coluna_inicial, linha_inferior):
     vermelho = "0xd82800"
     # vermelho_claro = "0xee0000"
@@ -70,24 +117,6 @@ def gerar_mario(coluna_inicial, linha_inferior):
     preencher_linha(linha_inferior - 5, coluna_inicial + 1, 3, vermelho)
     preencher_linha(linha_inferior - 6, coluna_inicial + 1, 2, vermelho)
     preencher_linha(linha_inferior - 7, coluna_inicial + 3, 1, 6)
-
-def cano(linha_sup, coluna_esq):
-    parede(coluna_esq, linha_sup + 3, 4)
-    parede(coluna_esq + 8, linha_sup + 3, 4)
-
-    linha_atual = linha_sup + 4
-    while linha_atual < 56:
-        numero_em_celular(linha_atual, coluna_esq + 1, 3)
-        numero_em_celular(linha_atual, coluna_esq + 7, 3)
-        linha_atual += 1
-
-    piso(linha_sup, coluna_esq, 8)
-    teto(linha_sup + 3, coluna_esq, 1)
-    teto(linha_sup + 3, coluna_esq + 8, 1)
-
-def cubo(linha_sup, coluna_esq, qtd=1):
-    piso(linha_sup, coluna_esq, 5*qtd)
-    teto(linha_sup + 3, coluna_esq, 5*qtd)
 
 data = [[0 for _ in range(876)] for _ in range(64)]
 
@@ -153,6 +182,16 @@ cubo(39, 545, 2)
 cubo(39, 709, 2)
 cubo(39, 719)
 cubo(39, 724)
+
+escada(562, 4)
+escada(594, 4, invertida=True)
+escada(620, 4, final_duplicado=True)
+escada(654, 4, invertida=True)
+escada(763, 8, final_duplicado=True)
+escada(835, 1)
+
+bandeira(56, 835)
+castelo(55, 852)
 
 with open("meta.asm", "w", encoding="utf-8") as arquivo:
     arquivo.write(".data 0x10056C00\n")

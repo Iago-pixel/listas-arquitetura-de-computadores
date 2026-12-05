@@ -1,8 +1,7 @@
 .text
 .globl gumbaparaesquerda gumbaparadireita gravidade matargumba removergumba
 # move o inimigo para a esquerda
-# usado: $s2, $s3, $s4, $s5, $s6, $s7, $t8, $t9
-# $s2 - inicio da linha atual do meta
+# usado: $s3, $s4, $s5, $s6, $s7, $t8, $t9
 # $s3 - valor atual do meta
 # $s4, $s5, $t8, $t9 - registrador livre para ser manipulado
 # $s6 - variavel que envia a cor dentro do modulo
@@ -20,7 +19,7 @@ gumbaparaesquerda:
 	addi $s4, $0, 1
 	beq $s4, $s5, alternarparadir	# encostou em outro gumba
 
-	add $s3, $s3, 17520	# $s3 eh o endereco da ponta do pe direito
+	add $s3, $s3, 17520		# $s3 eh o endereco da ponta do pe direito
 	lw $s6, -16($s3)
 	addi $s4, $0, 3
 	lw $s3, 0($sp)
@@ -31,21 +30,22 @@ gumbaparaesquerda:
 		mfhi $s4
 		bne $s4, $0, fimmovesq	# deixa o movimento mais lento
 		
+		lw $s3, 0($sp)
 		addi $t9, $0, 6			# $t9 - numero de linhas do gumba
 		proxlinhaesq:
-			addi $s4, $0, 4			# ate onde vai em relacao ao $t8
-			addi $t8, $0, -12		# $t8 - variavel de manipulacao de movimento
+			addi $s3, $s3, -16
+			addi $t8, $0, 4		# $t8 - variavel de manipulacao de movimento
 			movcelesq:
-				add $s5, $s3, $t8
-				lw $s6, 0($s5)
-				sw $s6, -4($s5)
-				addi $t8, $t8, 4
-				bne $t8, $s4, movcelesq
-				sw $0, 0($s5)		# preenchendo 0s a direita
-				addi $t9, $t9, -1	# contador de linhas
-				beq $t9, $0, fimmovesq
-				addi $s3, $s3, 3504	# indo para celula mais a direita do gumba para reiniciar ciclo	
-				j proxlinhaesq
+				addi $s3, $s3, 4
+				lw $s4, 0($s3)
+				sw $s4, -4($s3)
+				sw $0, 0($s3)
+				addi $t8, $t8, -1
+				bne $t8, $0, movcelesq
+			addi $t9, $t9, -1	# contador de linhas
+			addi $s3, $s3, 3504	# indo para celula mais a direita do gumba para reiniciar ciclo	
+			bne $t9, $0, proxlinhaesq
+			j fimmovesq
 		alternarparadir:
 		addi $s4, $0, 2
 		sw $s4, 0($s3)
@@ -56,8 +56,7 @@ gumbaparaesquerda:
 	jr $ra
 
 # move o inimigo para a direita
-# usado: $s2, $s3, $s4, $s5, $s6, $s7, $t8, $t9
-# $s2 - inicio da linha atual do meta
+# usado: $s3, $s4, $s5, $s6, $s7, $t8, $t9
 # $s3 - valor atual do meta
 # $s4, $s5, $t8, $t9 - registrador livre para ser manipulado
 # $s6 - variavel que envia a cor dentro do modulo
@@ -75,12 +74,9 @@ gumbaparadireita:
 	addi $s4, $0, -2
 	beq $s4, $s5, alternarparaesq	# encostou em outro gumba
 	
-	sub $s4, $s3, $s2	# $s4 distancia do inicio da linha
-	addi $s3, $s2, 17520	# indo pro inicio da linha aonde esta o pe do gumba
-	add $s3, $s3, $s4	# $s3 eh o endereco da ponta do pe direito
+	addi $s3, $s3, 17520		# $s3 eh o endereco da ponta do pe direito
 	lw $s6, 4($s3)
 	addi $s4, $0, 3
-	lw $s3, 0($sp)		# recupera valor de $s3
 	beq $s6, $s4, alternarparaesq	# encostou em algo
 	
 		addi $s4, $0, 8
@@ -88,34 +84,33 @@ gumbaparadireita:
 		mfhi $s4
 		bne $s4, $0, fimmovdir	# deixa o movimento mais lento
 
+		lw $s3, 0($sp)		# recupera valor de $s3
 		addi $s4, $0, -2
 		lw $s5, 0($s3)
 		beq $s5, $s4, por2
 		
-		addi $t9, $0, 6		# $t9 - número de linhas do gumba
+		addi $t9, $0, 6		# $t9 - numero de linhas do gumba
 		addi $s4, $0, -2
 		sw $s4, 0($s3)		# fix - parar de se mover para direita sem parar
 		proxlinhadir:
-			addi $s4, $0, -16	# ate onde vai em relacao ao $t8
-			addi $t8, $0, 0		# $t8 - variavel de manipulacao de movimento
+			addi $t8, $0, 4		# $t8 - variavel de manipulacao de movimento
 			movceldir:
-				add $s5, $s3, $t8
-				lw $s6, 0($s5)
-				sw $s6, 4($s5)
-				addi $t8, $t8, -4
-				bne $t8, $s4, movceldir
-				sw $0, 0($s5)	# preenchendo 0s a esquerda
+				lw $s4, 0($s3)
+				sw $s4, 4($s3)
+				sw $0, 0($s3)
+				addi $t8, $t8, -1
+				addi $s3, $s3, -4
+				bne $t8, $0, movceldir
 			addi $t9, $t9, -1	# contador de linhas
 			beq $t9, $0, fimmovdir
-			sub $s4, $s3, $s2	# pegando distancia em relacao a inicio da linha
-			addi $s3, $s2, 3504	# indo para proxima linha
-			add $s3, $s3, $s4	# indo para celula mais a direita do gumba para reiniciar ciclo
+			addi $s3, $s3, 3520	# indo para proxima linha
 			j proxlinhadir
 		por2:
 		addi $s4, $0, 2
 		sw $s4, 0($s3)
 		j fimmovdir
 		alternarparaesq:
+		lw $s3, 0($sp)		# recupera valor de $s3
 		addi $s4, $0, 1
 		sw $s4, 0($s3)
 	fimmovdir:
@@ -124,9 +119,8 @@ gumbaparadireita:
 	lw $s5, 0($sp)
 	jr $ra
 
-# usado: $s3, $s4, $s2, $s6, $s5, $t8, $t9, $s7
+# usado: $s3, $s4 $s6, $s5, $t8, $t9, $s7
 # $s3 - valor atual do meta
-# $s2 - inicio da linha atual do meta
 # $s4, $s5, $t8, $t9  - registrador livre para ser manipulado
 # $s6 - variavel que envia a cor dentro do modulo
 # $s7 - contador
